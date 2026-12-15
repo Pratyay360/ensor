@@ -2,12 +2,13 @@ package utils
 
 import (
 	"bufio"
-	log "charm.land/log/v2"
 	"encoding/json"
 	"fmt"
 	"os"
 	"sort"
 	"strings"
+
+	log "charm.land/log/v2"
 )
 
 const DotEnvFile = ".env"
@@ -62,10 +63,9 @@ func ParseDotEnv(path string) (map[string]string, error) {
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
 		}
-		if idx := strings.Index(line, "="); idx >= 0 {
-			key := strings.TrimSpace(line[:idx])
-			val := strings.TrimSpace(line[idx+1:])
-			// Strip optional surrounding quotes.
+		if key, val, ok := strings.Cut(line, "="); ok {
+			key = strings.TrimSpace(key)
+			val = strings.TrimSpace(val)
 			if len(val) >= 2 {
 				if val[0] == '"' && val[len(val)-1] == '"' {
 					val = unescapeDoubleQuoted(val[1 : len(val)-1])
@@ -139,7 +139,6 @@ func AppendToDotEnv(path string, pending map[string]string) error {
 	}
 	defer func() { _ = f.Close() }()
 
-	// If file exists and is non-empty and doesn't end with newline, add one.
 	if info, err := os.Stat(path); err == nil && info.Size() > 0 {
 		b, err := os.ReadFile(path)
 		if err == nil && len(b) > 0 && b[len(b)-1] != '\n' {
@@ -158,7 +157,6 @@ func AppendToDotEnv(path string, pending map[string]string) error {
 	w := bufio.NewWriter(f)
 	for _, k := range keys {
 		v := filtered[k]
-		// Quote value if it contains spaces, #, or quotes/backslashes.
 		needsQuote := strings.ContainsAny(v, " \t#\"'") || strings.Contains(v, "\n")
 		if needsQuote {
 			escaped := strings.ReplaceAll(v, `\`, `\\`)

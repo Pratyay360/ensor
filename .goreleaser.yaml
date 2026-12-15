@@ -143,6 +143,7 @@ winget:
     publisher: Pratyay360
     publisher_url: "https://github.com/Pratyay360"
     publisher_support_url: "https://github.com/Pratyay360/ensor/issues"
+    privacy_url: "https://pratyay360.github.io/guides/ensor/privacy/"
     package_identifier: pratyay360.ensor
     short_description: "A simple tool to censor secrets from code base"
     description: "A simple tool to censor secrets from code base"

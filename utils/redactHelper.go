@@ -90,12 +90,24 @@ func renderSecretBox(filename string, line int, secretValue string, validationSt
 	validationStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("#FFA657")).Italic(true)
 
 	header := headerStyle.Render("🔍 Secrets found")
-	fileRow := lipgloss.JoinHorizontal(lipgloss.Left, labelStyle.Render("File:"), valueStyle.Render(filename))
-	lineRow := lipgloss.JoinHorizontal(lipgloss.Left, labelStyle.Render("Line:"), valueStyle.Render(fmt.Sprintf("%d", line)))
+	fileRow := lipgloss.JoinHorizontal(
+		lipgloss.Left,
+		labelStyle.Render("File:"),
+		valueStyle.Render(filename),
+	)
+	lineRow := lipgloss.JoinHorizontal(
+		lipgloss.Left,
+		labelStyle.Render("Line:"),
+		valueStyle.Render(fmt.Sprintf("%d", line)),
+	)
 
 	boxLines := []string{header, fileRow, lineRow}
 	if validationStatus != "" {
-		validationRow := lipgloss.JoinHorizontal(lipgloss.Left, labelStyle.Render("Validation:"), validationStyle.Render(validationStatus))
+		validationRow := lipgloss.JoinHorizontal(
+			lipgloss.Left,
+			labelStyle.Render("Validation:"),
+			validationStyle.Render(validationStatus),
+		)
 		boxLines = append(boxLines, validationRow)
 	}
 	boxLines = append(boxLines, "", secretStyle.Render(secretValue))
@@ -180,7 +192,12 @@ func (h *hotkeySelect) WithPosition(p huh.FieldPosition) huh.Field {
 	return h
 }
 
-func PromptRedactOrSkip(filename string, line int, secretValue string, validationStatus string) (string, error) {
+func PromptRedactOrSkip(
+	filename string,
+	line int,
+	secretValue string,
+	validationStatus string,
+) (string, error) {
 	renderSecretBox(filename, line, secretValue, validationStatus)
 
 	var choice string
@@ -247,7 +264,12 @@ func PromptForSecretNameWithDefault(suggestion string, exists func(string) bool)
 	}
 }
 
-func PromptConfirmSave(filename string, line int, secretValue string, validationStatus string) (bool, error) {
+func PromptConfirmSave(
+	filename string,
+	line int,
+	secretValue string,
+	validationStatus string,
+) (bool, error) {
 	renderSecretBox(filename, line, secretValue, validationStatus)
 
 	var confirm bool

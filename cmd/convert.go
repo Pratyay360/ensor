@@ -82,6 +82,8 @@ func resolveConvertFormat(flag, path, _ string) (utils.EnvFormat, error) {
 
 func init() {
 	rootCmd.AddCommand(convertCmd)
-	convertCmd.Flags().StringVar(&convertFrom, "from", "", "input format: env, json, yaml or toml (default: inferred from input extension)")
-	convertCmd.Flags().StringVar(&convertTo, "to", "", "output format: env, json, yaml or toml (default: inferred from output extension)")
+	convertCmd.Flags().
+		StringVar(&convertFrom, "from", "", "input format: env, json, yaml or toml (default: inferred from input extension)")
+	convertCmd.Flags().
+		StringVar(&convertTo, "to", "", "output format: env, json, yaml or toml (default: inferred from output extension)")
 }

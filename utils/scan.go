@@ -12,14 +12,11 @@ import (
 )
 
 type Finding struct {
-	RuleID      string
-	Description string
-	File        string
-	StartLine   int
-	Secret      string
-	// ValidationStatus is the liveness result from betterleaks live
-	// validation ("" when validation was not run). Values: valid, invalid,
-	// revoked, unknown, error, needs_validation.
+	RuleID           string
+	Description      string
+	File             string
+	StartLine        int
+	Secret           string
 	ValidationStatus string
 	ValidationReason string
 }
@@ -48,7 +45,12 @@ type ScanOptions struct {
 
 // ScanDirectoryWithBetterleaks recursively scans dir for secrets using the
 // betterleaks detector and returns the findings.
-func ScanDirectoryWithBetterleaks(ctx context.Context, dir string, progress func(string), opts ...ScanOptions) ([]Finding, error) {
+func ScanDirectoryWithBetterleaks(
+	ctx context.Context,
+	dir string,
+	progress func(string),
+	opts ...ScanOptions,
+) ([]Finding, error) {
 	var opt ScanOptions
 	if len(opts) > 0 {
 		opt = opts[0]

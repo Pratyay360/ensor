@@ -58,10 +58,15 @@ func RunScan(dir string) {
 		os.Exit(1)
 	}
 
-	findings, err := utils.ScanDirectoryWithBetterleaks(context.Background(), dir, nil, utils.ScanOptions{
-		Validate:    flagValidate,
-		SkipInvalid: flagSkipInvalid,
-	})
+	findings, err := utils.ScanDirectoryWithBetterleaks(
+		context.Background(),
+		dir,
+		nil,
+		utils.ScanOptions{
+			Validate:    flagValidate,
+			SkipInvalid: flagSkipInvalid,
+		},
+	)
 	if flagValidate {
 		log.Debug("Invalid ones are skipped")
 	}
@@ -165,7 +170,12 @@ func RunScan(dir string) {
 		hit := hits[secret]
 
 		if name, ok := secretToName[secret]; ok {
-			log.Infof("✅ Known secret in %s (line %d) maps to %s", hit.file, hit.line, utils.PlaceholderFor(name, flagFormat))
+			log.Infof(
+				"✅ Known secret in %s (line %d) maps to %s",
+				hit.file,
+				hit.line,
+				utils.PlaceholderFor(name, flagFormat),
+			)
 			redactions = append(redactions, redaction{name, secret})
 			continue
 		}
@@ -180,7 +190,11 @@ func RunScan(dir string) {
 		}
 
 		if !interactive {
-			log.Infof("⏭️  Skipped secret in %s (line %d) (no interactive terminal)", hit.file, hit.line)
+			log.Infof(
+				"⏭️  Skipped secret in %s (line %d) (no interactive terminal)",
+				hit.file,
+				hit.line,
+			)
 			continue
 		}
 
@@ -217,15 +231,29 @@ func RunScan(dir string) {
 		log.Infof("💾 Saved %d variable(s) to %s", len(pending), flagEnvFile)
 	}
 
-	sort.Slice(redactions, func(i, j int) bool { return len(redactions[i].secret) > len(redactions[j].secret) })
+	sort.Slice(
+		redactions,
+		func(i, j int) bool { return len(redactions[i].secret) > len(redactions[j].secret) },
+	)
 	for _, r := range redactions {
-		changed, n, err := utils.ReplaceSecretInFiles(dir, r.secret, r.name, flagFormat, flagEnvFile)
+		changed, n, err := utils.ReplaceSecretInFiles(
+			dir,
+			r.secret,
+			r.name,
+			flagFormat,
+			flagEnvFile,
+		)
 		if err != nil {
 			log.Errorf("❌ Error replacing secret for %s: %v", r.name, err)
 			continue
 		}
 		if changed > 0 {
-			log.Infof("✅ Replaced %d occurrence(s) with %s in %d file(s)", n, utils.PlaceholderFor(r.name, flagFormat), changed)
+			log.Infof(
+				"✅ Replaced %d occurrence(s) with %s in %d file(s)",
+				n,
+				utils.PlaceholderFor(r.name, flagFormat),
+				changed,
+			)
 		}
 	}
 
@@ -249,14 +277,24 @@ pair to the env.json file, and replaces the secret in-place inside the source fi
 
 func init() {
 	rootCmd.AddCommand(redactCmd)
-	rootCmd.Flags().BoolVar(&flagValidate, "validate", false, "verify secrets against their providers to cut false positives (requires network access)")
-	rootCmd.Flags().BoolVar(&flagSkipInvalid, "skip-invalid", true, "with --validate, ignore secrets the provider confirmed as invalid")
-	rootCmd.Flags().StringVar(&flagEnvFile, "env-file", utils.DotEnvFile, "dotenv file to append new variables to (never overwrites)")
-	rootCmd.Flags().StringVar(&flagFormat, "format", utils.FormatBraced, "replacement placeholder style: braced (${NAME}), shell ($NAME) or node (process.env.NAME)")
-	rootCmd.Flags().BoolVar(&flagYolo, "yolo", false, "automatically redact all secrets without prompting")
-	redactCmd.Flags().BoolVar(&flagValidate, "validate", false, "verify secrets against their providers to cut false positives (requires network access)")
-	redactCmd.Flags().BoolVar(&flagSkipInvalid, "skip-invalid", true, "with --validate, ignore secrets the provider confirmed as invalid")
-	redactCmd.Flags().StringVar(&flagEnvFile, "env-file", utils.DotEnvFile, "dotenv file to append new variables to (never overwrites)")
-	redactCmd.Flags().StringVar(&flagFormat, "format", utils.FormatBraced, "replacement placeholder style: braced (${NAME}), shell ($NAME) or node (process.env.NAME)")
-	redactCmd.Flags().BoolVar(&flagYolo, "yolo", false, "automatically redact all secrets without prompting")
+	rootCmd.Flags().
+		BoolVar(&flagValidate, "validate", false, "verify secrets against their providers to cut false positives (requires network access)")
+	rootCmd.Flags().
+		BoolVar(&flagSkipInvalid, "skip-invalid", true, "with --validate, ignore secrets the provider confirmed as invalid")
+	rootCmd.Flags().
+		StringVar(&flagEnvFile, "env-file", utils.DotEnvFile, "dotenv file to append new variables to (never overwrites)")
+	rootCmd.Flags().
+		StringVar(&flagFormat, "format", utils.FormatBraced, "replacement placeholder style: braced (${NAME}), shell ($NAME) or node (process.env.NAME)")
+	rootCmd.Flags().
+		BoolVar(&flagYolo, "yolo", false, "automatically redact all secrets without prompting")
+	redactCmd.Flags().
+		BoolVar(&flagValidate, "validate", false, "verify secrets against their providers to cut false positives (requires network access)")
+	redactCmd.Flags().
+		BoolVar(&flagSkipInvalid, "skip-invalid", true, "with --validate, ignore secrets the provider confirmed as invalid")
+	redactCmd.Flags().
+		StringVar(&flagEnvFile, "env-file", utils.DotEnvFile, "dotenv file to append new variables to (never overwrites)")
+	redactCmd.Flags().
+		StringVar(&flagFormat, "format", utils.FormatBraced, "replacement placeholder style: braced (${NAME}), shell ($NAME) or node (process.env.NAME)")
+	redactCmd.Flags().
+		BoolVar(&flagYolo, "yolo", false, "automatically redact all secrets without prompting")
 }
